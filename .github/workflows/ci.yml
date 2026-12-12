@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -140,18 +141,120 @@ jobs:
       - run: rustc --version
       - run: cargo test --all-targets --all-features
 
+  # Rehearses the publish on every push to main: the crate must package and
+  # pass `cargo publish --dry-run`, until its version is on crates.io; after
+  # that the dry run only checks it is not yanked. No environment and no
+  # token; a dry run only reads crates.io.
+  rehearse-release:
+    name: rehearse crates.io publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+          cache: false
+      # crates-publish needs cargo 1.90 or later.
+      - run: rustup update --no-self-update stable
+      - uses: kryptic-sh/actions/crates-publish@v0.1.1
+        with:
+          dry-run: 'true'
+
   ci-result:
     name: CI result
-    needs: [fmt, clippy, machete, deny, audit, test, doc, msrv]
+    needs:
+      [fmt, clippy, machete, deny, audit, test, doc, msrv, rehearse-release]
     if: always()
     runs-on: ubuntu-latest
     steps:
+      # The rehearsal runs only on pushes to main, so a skipped one (a pull
+      # request, a tag) is not a failure; every other job must succeed.
       - env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          if ! echo "$NEEDS" | jq -e 'all(.[]; .result == "success")' >/dev/null; then
+          if ! echo "$NEEDS" | jq -e 'to_entries | all(.[]; .value.result == "success" or (.key == "rehearse-release" and .value.result == "skipped"))' >/dev/null; then
             echo "A required check failed or was cancelled"
             exit 1
           fi
           echo "Every check passed"
+
+  # Release jobs run on a v* ref. A workflow_dispatch from a v* tag runs them
+  # too, which is a re-run of a release. They need every check job directly,
+  # so one red check skips them; ci-result is left out of their needs because
+  # it runs with if: always().
+  publish-crates:
+    name: publish to crates.io
+    needs: [fmt, clippy, machete, deny, audit, test, doc, msrv]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+          cache: false
+      # crates-publish needs cargo 1.90 or later.
+      - run: rustup update --no-self-update stable
+      # Fail before the irreversible publish: the tag must be the crate's
+      # version, and the changelog must have its section.
+      - name: check the tag matches Cargo.toml
+        env:
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          crate=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="rngr") | .version')
+          if [ "${TAG#v}" != "$crate" ]; then
+            echo "tag $TAG does not match Cargo.toml version $crate"
+            exit 1
+          fi
+      - uses: kryptic-sh/actions/github-release@v0.1.1
+        with:
+          dry-run: 'true'
+      - uses: kryptic-sh/actions/crates-publish@v0.1.1
+        with:
+          token: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      # The action returns once the sparse index lists the version; this reads
+      # the registry API itself, so a skipped or partial publish fails the run.
+      - name: confirm the version is on crates.io
+        env:
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          version="${TAG#v}"
+          url="https://crates.io/api/v1/crates/rngr/$version"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -A 'kryptic-sh-rngr-ci (https://github.com/kryptic-sh/rngr)' "$url" | jq -e --arg v "$version" '.version.num == $v and (.version.yanked | not)'; then
+              echo "rngr $version is on crates.io"
+              exit 0
+            fi
+            echo "attempt $attempt: rngr $version not visible yet"
+            sleep 15
+          done
+          echo "rngr $version did not appear on crates.io"
+          exit 1
+
+  github-release:
+    name: GitHub release
+    needs: [publish-crates]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A library: no files to attach, so the release is the changelog's
+      # section for the tag and nothing else.
+      - uses: kryptic-sh/actions/github-release@v0.1.1

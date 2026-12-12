@@ -2,15 +2,6 @@
 
 Open work only. Delete an entry when it ships.
 
-## Release and publish jobs (waiting on kryptic-sh/actions)
-
-`.github/workflows/ci.yml` has the checks only. The tag-triggered release and
-`publish-crates` jobs are left out on purpose: they come in a follow-up slice
-using the shared `kryptic-sh/actions` repo, which is being built. Until then
-there is no release path, so no `v*` tag is cut. When they land, the `ci-result`
-job needs the same release-tag gate gatr's `ci.yml` has, and `ci.yml` needs the
-`tags: ['v*']` push trigger back.
-
 ## Moving infr onto rngr
 
 About 50 files in infr hand-copy xorshift64, splitmix64 or an LCG. A later slice
@@ -40,9 +31,18 @@ differences to handle then:
 
 ## Not verified
 
-- The `cron.yml` and `ci.yml` workflows have not run on GitHub; only
-  `cargo miri test --lib` and `--doc`, `cargo deny`, `cargo machete` and the
-  MSRV build were run locally. `cargo audit` needs the network and was not run.
+- The release jobs in `.github/workflows/ci.yml` have not run: `publish-crates`
+  with its crates.io confirmation step, `github-release`, and the
+  `rehearse-release` dry run.
+- `cron.yml` has not had a scheduled run on GitHub yet.
+
+## Release environment
+
+`CARGO_REGISTRY_TOKEN` is an org secret visible to all repos; there is no copy
+in this repo. The `release` environment does not exist yet: GitHub creates it on
+first use with no rules, the same as gatr's `release` environment today (no
+protection rules, no branch policy), so it gates nothing. A tag-only deployment
+policy is a possible hardening, for the owner to decide.
 
 ## Considered and declined
 
