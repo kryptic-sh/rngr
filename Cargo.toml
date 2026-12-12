@@ -1,0 +1,18 @@
+[package]
+name = "rngr"
+version = "0.1.0"
+edition = "2024"
+# Edition 2024 itself needs 1.85; nothing in the crate asks for more (checked
+# with `cargo +1.85.0 test`).
+rust-version = "1.85"
+description = "Tiny dependency-free seeded pseudo-random generators for tests and sampling"
+license = "MIT"
+repository = "https://github.com/kryptic-sh/rngr"
+homepage = "https://www.kryptic.sh/projects/rngr/"
+authors = ["mxaddict <mxaddict@kryptic.sh>"]
+keywords = ["random", "prng", "xorshift", "splitmix", "testing"]
+categories = ["algorithms", "development-tools::testing", "no-std"]
+# Repository tooling: CI and plans. The crate's code and tests never read them.
+exclude = ["/.github/", "/docs/"]
+
+[dependencies]
