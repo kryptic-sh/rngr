@@ -29,20 +29,24 @@ differences to handle then:
 - Not yet reviewed: which of the other copies are variants (other shifts, other
   LCG constants) rather than these generators.
 
-## Not verified
+## Cron job
 
-- The release jobs in `.github/workflows/ci.yml` have not run: `publish-crates`
-  with its crates.io confirmation step, `github-release`, and the
-  `rehearse-release` dry run.
-- `cron.yml` has not had a scheduled run on GitHub yet.
+`cron.yml` is active but has not had a scheduled run yet (Monday 06:00 UTC); no
+run of it exists. Check the first one and fix what it finds.
+
+## Project page on kryptic.sh
+
+The `homepage` field points at https://www.kryptic.sh/projects/rngr/, which
+returns 404. The kryptic.sh site needs a project page for rngr; until then
+crates.io shows a dead link. heapr has the same entry.
 
 ## Release environment
 
 `CARGO_REGISTRY_TOKEN` is an org secret visible to all repos; there is no copy
-in this repo. The `release` environment does not exist yet: GitHub creates it on
-first use with no rules, the same as gatr's `release` environment today (no
-protection rules, no branch policy), so it gates nothing. A tag-only deployment
-policy is a possible hardening, for the owner to decide.
+in this repo. The `release` environment exists, created by the 0.1.0 release run
+with no protection rules and no deployment branch policy, so it gates nothing.
+Same as gatr's `release` environment. A tag-only deployment policy is a possible
+hardening, for the owner to decide.
 
 ## Considered and declined
 
