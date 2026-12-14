@@ -8,6 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-14
+
+Two more generators with published definitions, `Lcg64` and `XorShift32`; the
+generators from 0.1.0 are unchanged.
+
 ### Added
 
 - `Lcg64`: the `x * 6364136223846793005 + 1442695040888963407` generator modulo
@@ -46,5 +51,6 @@ is cryptographic.
   multiply-shift with rejection), not a modulo, so it gives a different sequence
   from `next_u64() % n`. It panics if `n` is `0`.
 
-[Unreleased]: https://github.com/kryptic-sh/rngr/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/kryptic-sh/rngr/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/kryptic-sh/rngr/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/kryptic-sh/rngr/releases/tag/v0.1.0
