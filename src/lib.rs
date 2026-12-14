@@ -5,8 +5,10 @@
 //! never use them for keys, tokens or anything an attacker must not predict.
 //!
 //! - [`XorShift64`]: Marsaglia's xorshift64 with the 13/7/17 triple, the workhorse.
+//! - [`XorShift32`]: the 32-bit xorshift with the 13/17/5 triple, for sequences that need it.
 //! - [`SplitMix64`] and [`splitmix64`]: Steele, Lea and Flood's mixer, for seeding.
 //! - [`Lcg32`]: the 32-bit linear congruential generator that makes cheap byte payloads.
+//! - [`Lcg64`]: the 64-bit linear congruential generator (Knuth's MMIX constants).
 //!
 //! ```
 //! use rngr::XorShift64;
@@ -24,9 +26,9 @@ mod lcg;
 mod splitmix;
 mod xorshift;
 
-pub use lcg::Lcg32;
+pub use lcg::{Lcg32, Lcg64};
 pub use splitmix::{GOLDEN_GAMMA, SplitMix64, splitmix64};
-pub use xorshift::{XorShift64, xorshift64_step};
+pub use xorshift::{XorShift32, XorShift64, xorshift64_step};
 
 /// An unbiased draw in `0..n` from a source of uniform `u64`s: Lemire's multiply-shift with
 /// rejection ("Fast Random Integer Generation in an Interval", ACM TOMACS 2019).

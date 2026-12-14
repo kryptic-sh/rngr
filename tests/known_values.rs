@@ -1,7 +1,10 @@
-//! Each generator against values computed from its definition outside Rust (Python, from the
-//! published algorithms), plus the published SplitMix64 outputs.
+//! Each generator against values that did not come from rngr: the published algorithms, computed
+//! outside Rust (Python), the published SplitMix64 outputs, and the outputs of infr's own step
+//! code run as a standalone program.
 
-use rngr::{GOLDEN_GAMMA, Lcg32, SplitMix64, XorShift64, splitmix64, xorshift64_step};
+use rngr::{
+    GOLDEN_GAMMA, Lcg32, Lcg64, SplitMix64, XorShift32, XorShift64, splitmix64, xorshift64_step,
+};
 
 #[test]
 fn xorshift64_from_seed_1_matches_the_13_7_17_definition() {
@@ -129,6 +132,133 @@ fn lcg32_fill_bytes_continues_one_stream() {
     let mut buf = [0u8; 4];
     Lcg32::new(0).fill_bytes(&mut buf);
     assert_eq!(buf, [110, 80, 204, 249]);
+}
+
+/// From seed 0 the first state is the increment alone, `0 * a + c`; from seed 1 it is `a + c`
+/// (6364136223846793005 + 1442695040888963407 = 7806831264735756412 = 0x6c57_6fac_43fd_007c).
+#[test]
+fn lcg64_first_step_is_the_multiplier_times_the_seed_plus_the_increment() {
+    assert_eq!(Lcg64::new(0).next_u64(), 1_442_695_040_888_963_407);
+    assert_eq!(Lcg64::new(1).next_u64(), 0x6c57_6fac_43fd_007c);
+}
+
+/// Values from running infr's copy of the step (`crates/infr-cpu/src/kernels.rs` `lcg`) as a
+/// standalone program, not from rngr.
+#[test]
+fn lcg64_matches_values_from_the_infr_step() {
+    for (seed, want) in [
+        (
+            0u64,
+            [
+                0x1405_7b7e_f767_814f,
+                0x1a08_ee11_84ba_6d32,
+                0x9af6_7822_2e72_8119,
+                0x66b6_1ae9_7f20_99b4,
+            ],
+        ),
+        (
+            1,
+            [
+                0x6c57_6fac_43fd_007c,
+                0x8268_86b3_864a_1b1b,
+                0xa5fa_e199_2097_aa0e,
+                0x6203_55cd_1193_57c5,
+            ],
+        ),
+        (
+            0x9E37_79B9_7F4A_7C15,
+            [
+                0x2cea_ee21_bf46_bc00,
+                0xaa80_754d_1a1a_8d4f,
+                0xb3c4_904a_6d27_8932,
+                0xbc69_cf42_7684_6d19,
+            ],
+        ),
+        (
+            0xC0FFEE,
+            [
+                0xf469_0d04_75d1_9025,
+                0xd573_5fff_8549_32d0,
+                0x5753_9bc9_088a_9fdf,
+                0x20d9_5f6a_7de0_3c82,
+            ],
+        ),
+    ] {
+        let mut lcg = Lcg64::new(seed);
+        for want in want {
+            assert_eq!(lcg.next_u64(), want, "seed {seed:#x}");
+        }
+    }
+}
+
+/// `mul_add_exact.rs` seeds with the golden gamma and reads the top half of the state.
+#[test]
+fn lcg64_next_u32_is_the_top_half_of_the_state() {
+    let mut lcg = Lcg64::new(0x9E37_79B9_7F4A_7C15);
+    for want in [0x2cea_ee21, 0xaa80_754d, 0xb3c4_904a, 0xbc69_cf42] {
+        assert_eq!(lcg.next_u32(), want);
+    }
+}
+
+/// From seed 1: `1 ^ 1 << 13 = 0x2001`; `>> 17` is 0, so it stays; `0x2001 << 5 = 0x40020`, and
+/// `0x2001 ^ 0x40020 = 0x42021`. The second step gives 0x0408_0601.
+#[test]
+fn xorshift32_from_seed_1_matches_the_13_17_5_definition() {
+    let mut rng = XorShift32::new(1);
+    for want in [0x0004_2021, 0x0408_0601, 0x9dcc_a8c5, 0x1255_994f] {
+        assert_eq!(rng.next_u32(), want);
+    }
+}
+
+/// Values from running infr's copies (`ops.rs` seeds 0x2545_f491 and 0x9e37_79b9, `math_bench.rs`
+/// seeds 0x85eb_ca6b and 0xc2b2_ae35) as a standalone program, not from rngr.
+#[test]
+fn xorshift32_matches_values_from_the_infr_seeds() {
+    for (seed, want) in [
+        (
+            0x2545_f491u32,
+            [0xe124_b63a, 0x8b9a_74ab, 0x64e1_b3ac, 0x0017_4626],
+        ),
+        (
+            0x9e37_79b9,
+            [0x510c_4619, 0xe02e_553e, 0x7bb9_8f3a, 0x0183_a8b5],
+        ),
+        (
+            0x85eb_ca6b,
+            [0x687c_5338, 0xa17f_6495, 0xf051_ae03, 0x77a4_35ab],
+        ),
+        (
+            0xc2b2_ae35,
+            [0x79fc_f46f, 0x095d_9d37, 0xe59f_290a, 0x1773_43f5],
+        ),
+    ] {
+        let mut rng = XorShift32::new(seed);
+        for want in want {
+            assert_eq!(rng.next_u32(), want, "seed {seed:#x}");
+        }
+    }
+}
+
+/// From infr's `recorder.rs` K-row generator (seed `0x1234_5678`), run as a standalone program.
+#[test]
+fn xorshift32_matches_values_from_the_recorder_seed() {
+    let mut rng = XorShift32::new(0x1234_5678);
+    for want in [0x8798_5aa5, 0x155b_24a3, 0x4820_f4c4, 0x81b3_ac98] {
+        assert_eq!(rng.next_u32(), want);
+    }
+}
+
+#[test]
+fn a_zero_xorshift32_seed_is_replaced_by_the_32_bit_golden_ratio_and_no_other_seed_is() {
+    assert_eq!(XorShift32::new(0).state(), 0x9E37_79B9);
+    for seed in [1, 2, 3, u32::MAX] {
+        assert_eq!(XorShift32::new(seed).state(), seed);
+    }
+    assert_eq!(
+        XorShift32::new(0).next_u32(),
+        XorShift32::new(0x9e37_79b9).next_u32()
+    );
+    assert_eq!(XorShift32::new(0).next_u32(), 0x510c_4619);
 }
 
 #[test]

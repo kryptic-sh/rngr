@@ -141,3 +141,73 @@ impl XorShift64 {
         below_u64(n, || self.next_u64())
     }
 }
+
+/// The state a zero seed becomes in [`XorShift32::new`]: the 32-bit golden ratio,
+/// `floor(2^32 / phi)`, the width-32 counterpart of [`GOLDEN_GAMMA`].
+const XORSHIFT32_ZERO_SEED: u32 = 0x9E37_79B9;
+
+/// xorshift32 (G. Marsaglia, "Xorshift RNGs", Journal of Statistical Software 8(14), 2003) with
+/// the `<<13 >>17 <<5` triple: 32 bits of state, period `2^32 - 1`.
+///
+/// Small and weak, kept for callers that need exactly this sequence. Prefer
+/// [`XorShift64`] for new code.
+///
+/// ```
+/// use rngr::XorShift32;
+///
+/// let mut rng = XorShift32::new(1);
+/// assert_eq!(rng.next_u32(), 0x0004_2021);
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct XorShift32(u32);
+
+impl XorShift32 {
+    /// A generator whose state is `seed`; the one illegal state, `0` (the fixed point), is
+    /// replaced by `0x9E37_79B9`, so every other seed is its own distinct stream.
+    ///
+    /// ```
+    /// use rngr::XorShift32;
+    ///
+    /// assert_eq!(XorShift32::new(0), XorShift32::new(0x9E37_79B9));
+    /// assert_eq!(XorShift32::new(7).state(), 7);
+    /// ```
+    #[must_use]
+    pub fn new(seed: u32) -> Self {
+        Self(if seed == 0 {
+            XORSHIFT32_ZERO_SEED
+        } else {
+            seed
+        })
+    }
+
+    /// The current state, which [`new`](Self::new) accepts back as a seed to resume the stream.
+    ///
+    /// ```
+    /// use rngr::XorShift32;
+    ///
+    /// let mut a = XorShift32::new(9);
+    /// a.next_u32();
+    /// let mut b = XorShift32::new(a.state());
+    /// assert_eq!(a.next_u32(), b.next_u32());
+    /// ```
+    #[must_use]
+    pub fn state(&self) -> u32 {
+        self.0
+    }
+
+    /// Advance and return the new state.
+    ///
+    /// ```
+    /// let mut rng = rngr::XorShift32::new(1);
+    /// assert_eq!(rng.next_u32(), 0x0004_2021);
+    /// assert_eq!(rng.next_u32(), 0x0408_0601);
+    /// ```
+    pub fn next_u32(&mut self) -> u32 {
+        let mut x = self.0;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        self.0 = x;
+        x
+    }
+}

@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `Lcg64`: the `x * 6364136223846793005 + 1442695040888963407` generator modulo
+  `2^64`, with `new` (any seed, zero included), `state`, `next_u64` (steps, then
+  returns the new state) and `next_u32` (the top 32 bits of the new state). It
+  is for filler data only.
+- `XorShift32`: Marsaglia's xorshift32 with the 13/17/5 triple. `new` takes the
+  seed as the state, and a zero seed becomes `0x9E37_79B9` (zero is the
+  generator's fixed point); `state` returns the state and `next_u32` steps, then
+  returns the new state.
+
 ## [0.1.0] - 2026-12-13
 
 First release: seeded pseudo-random generators with published definitions, so a
