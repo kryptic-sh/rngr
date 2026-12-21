@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: kryptic-sh/actions/cargo-deny@v0.6.1
+      - uses: kryptic-sh/actions/cargo-deny@v0.6.4
 
   audit:
     name: cargo-audit
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The lockfile is not tracked (a library), and cargo-audit reads one.
       - run: cargo generate-lockfile
-      - uses: kryptic-sh/actions/cargo-audit@v0.6.1
+      - uses: kryptic-sh/actions/cargo-audit@v0.6.4
 
   miri:
     name: Miri
@@ -38,7 +38,7 @@ jobs:
       # and shift checks under the interpreter) rather than memory. The
       # 10,000-draw cross-checks are slow under Miri and run in `ci.yml`, so
       # only the library's own unit and doc tests run here.
-      - uses: kryptic-sh/actions/miri@v0.6.1
+      - uses: kryptic-sh/actions/miri@v0.6.4
         with:
           # Nightly moves every week, so a cache would never be reused.
           cache: 'false'
