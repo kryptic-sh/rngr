@@ -28,11 +28,6 @@ differences to handle then:
 - Not yet reviewed: which of the other copies are variants (other shifts, other
   LCG constants) rather than these generators.
 
-## Cron job
-
-`cron.yml` is active but has not had a scheduled run yet (Monday 06:00 UTC); no
-run of it exists. Check the first one and fix what it finds.
-
 ## Project page on kryptic.sh
 
 rngr has no page on kryptic.sh (https://www.kryptic.sh/projects/rngr/ returns
