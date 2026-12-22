@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: kryptic-sh/actions/rust-setup@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           components: rustfmt
           cache: 'false'
@@ -70,14 +70,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: kryptic-sh/actions/machete@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/machete@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
 
   deny:
     name: cargo-deny
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: kryptic-sh/actions/cargo-deny@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/cargo-deny@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
 
   audit:
     name: cargo-audit
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The lockfile is not tracked (a library), and cargo-audit reads one.
       - run: cargo generate-lockfile
-      - uses: kryptic-sh/actions/cargo-audit@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/cargo-audit@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
 
   test:
     name: test ${{ matrix.os }}
@@ -113,7 +113,7 @@ jobs:
       RUSTDOCFLAGS: '-D warnings'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: kryptic-sh/actions/rust-setup@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           cache: 'false'
       - run: cargo doc --no-deps --all-features
@@ -131,10 +131,9 @@ jobs:
       - id: msrv
         shell: bash
         run: |
-          version=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
-          test -n "$version"
+          version=$(cargo metadata --no-deps --format-version 1 | jq -er '.packages[] | select(.name=="rngr") | .rust_version') || { echo "::error::could not read the rngr package's rust-version from cargo metadata"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: kryptic-sh/actions/rust-setup@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           toolchain: ${{ steps.msrv.outputs.version }}
       - run: rustc --version
@@ -158,10 +157,10 @@ jobs:
           persist-credentials: false
       # crates-publish needs cargo 1.90 or later, which the stable that
       # rust-setup installs is. No cache: the verify builds are one-offs.
-      - uses: kryptic-sh/actions/rust-setup@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           cache: 'false'
-      - uses: kryptic-sh/actions/crates-publish@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/crates-publish@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           dry-run: 'true'
 
@@ -174,7 +173,7 @@ jobs:
     steps:
       # The rehearsal runs only on pushes to main, so a skipped one (a pull
       # request, a tag) is not a failure; every other job must succeed.
-      - uses: kryptic-sh/actions/ci-verdict@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/ci-verdict@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           needs: ${{ toJSON(needs) }}
           allow-skipped: rehearse-release
@@ -197,7 +196,7 @@ jobs:
       # crates-publish needs cargo 1.90 or later, which the stable that
       # rust-setup installs is. Same settings as the rehearsal, so it builds
       # with the same flags.
-      - uses: kryptic-sh/actions/rust-setup@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           cache: 'false'
       # Fail before the irreversible publish: the tag must be the crate's
@@ -212,10 +211,10 @@ jobs:
             echo "tag $TAG does not match Cargo.toml version $crate"
             exit 1
           fi
-      - uses: kryptic-sh/actions/github-release@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/github-release@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           dry-run: 'true'
-      - uses: kryptic-sh/actions/crates-publish@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/crates-publish@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
           token: ${{ secrets.CARGO_REGISTRY_TOKEN }}
       # The action returns once the sparse index lists the version; this reads
@@ -253,4 +252,4 @@ jobs:
           persist-credentials: false
       # A library: no files to attach, so the release is the changelog's
       # section for the tag and nothing else.
-      - uses: kryptic-sh/actions/github-release@70a74f0c11e1d292a9f60511fd4e47a1ee1da217 # v0.6.4
+      - uses: kryptic-sh/actions/github-release@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1

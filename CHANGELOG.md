@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- The crate no longer sets `homepage`: it pointed at
+  https://www.kryptic.sh/projects/rngr/, which does not exist, so crates.io
+  showed a dead link. crates.io now links only the repository.
+
 ## [0.1.1] - 2026-12-14
 
 Two more generators with published definitions, `Lcg64` and `XorShift32`; the

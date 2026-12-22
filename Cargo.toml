@@ -8,7 +8,6 @@ rust-version = "1.85"
 description = "Tiny dependency-free seeded pseudo-random generators for tests and sampling"
 license = "MIT"
 repository = "https://github.com/kryptic-sh/rngr"
-homepage = "https://www.kryptic.sh/projects/rngr/"
 authors = ["mxaddict <mxaddict@kryptic.sh>"]
 keywords = ["random", "prng", "xorshift", "splitmix", "testing"]
 categories = ["algorithms", "development-tools::testing", "no-std"]

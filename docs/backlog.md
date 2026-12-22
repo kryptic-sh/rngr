@@ -35,9 +35,10 @@ run of it exists. Check the first one and fix what it finds.
 
 ## Project page on kryptic.sh
 
-The `homepage` field points at https://www.kryptic.sh/projects/rngr/, which
-returns 404. The kryptic.sh site needs a project page for rngr; until then
-crates.io shows a dead link. heapr has the same entry.
+rngr has no page on kryptic.sh (https://www.kryptic.sh/projects/rngr/ returns
+404), so `Cargo.toml` sets no `homepage` and crates.io links the repository
+only. Once the kryptic.sh site has a project page for rngr, set `homepage` to
+it. heapr has the same entry.
 
 ## Release environment
 
