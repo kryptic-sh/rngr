@@ -53,10 +53,10 @@ needless clones, and the one `unwrap` is in a test.
 The rename comes before the idiom changes. No slice depends on another.
 
 1. **Keep `AGENTS.md` out of the package.** Add `/AGENTS.md` to `exclude` in
-   `Cargo.toml`, widen the comment above it ("CI and plans"), name the file in
-   the project section's line about `exclude`, and delete the backlog entry
-   "`AGENTS.md` in the published crate". Proof: `cargo package --list` shows the
-   file before and not after. Must not break: no code or test reads it.
+   `Cargo.toml`, widen the comment above it ("CI and plans"), and name the file
+   in the project section's line about `exclude`. No release carries it yet: the
+   file was added after `v0.1.1`. Proof: `cargo package --list` shows the file
+   before and not after. Must not break: no code or test reads it.
 2. **`TAG` to `RNGR_TAG`** in the two `env:` blocks of `publish-crates` and
    every read of them. Proof: `grep -nw TAG .github/workflows/ci.yml` finds
    nothing. Run the tag check step's script by hand with `RNGR_TAG` set to the
@@ -98,8 +98,9 @@ the publish rehearsal (on `main`). Only a release tag proves the publish job.
 No other plan is open, and no pull request. The one other remote branch,
 `office/rngr-0.1.1`, is already in `main`. `infr` requires `0.1.1` and `heapr`
 `0.1`; every slice here is compatible with both. `infr`'s `origin/main` already
-draws from rngr. What is left there is in the backlog entry "Moving infr onto
-rngr" and touches no file of this plan.
+draws from rngr. What is left there is in
+[its backlog item](../backlog/infr-inline-xorshift32-loops.md) and touches no
+file of this plan.
 
 ## Left alone
 
@@ -112,17 +113,5 @@ rngr" and touches no file of this plan.
 
 ## Decisions for the owner
 
-1. **`below(0)` panics.** (a) Keep it, documented under `# Panics`: a zero range
-   is a caller's bug, like division by zero. (b) Take `NonZeroU64`: the same
-   sequences, but breaking (0.2.0). rngr's `below` tests, doctests and README
-   example change, and `below_zero_panics` goes. `heapr`'s tests call `below`
-   often (`git grep -E 'rng\.below\(' origin/main`), and `infr`'s
-   `crates/infr-vulkan/src/pool/gpu_tests.rs` calls `SplitMix64::below`. A
-   caller with a runtime length needs its own check, so the panic mostly moves
-   to the callers. Recommended: (a).
-2. **`XorShift64` and `XorShift32` casing.** The API Guidelines could be read to
-   want `Xorshift64`, as the paper writes "xorshift" as one word. (a) Keep:
-   `rand_xorshift` spells its type `XorShiftRng` too. (b) Rename: breaking
-   (0.2.0), and every `infr` and `heapr` use follows. A leftover old name is a
-   compile error, not a silent one. The best argument for (b): the crate already
-   writes `xorshift64_step` as one word beside `XorShift64`. Recommended: (a).
+No slice depends on either: [`below(0)`](../backlog/below-zero-panic.md) and the
+[`XorShift` casing](../backlog/xorshift-casing.md).
