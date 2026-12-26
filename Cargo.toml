@@ -12,7 +12,7 @@ authors = ["mxaddict <mxaddict@kryptic.sh>"]
 keywords = ["random", "prng", "xorshift", "splitmix", "testing"]
 categories = ["algorithms", "development-tools::testing", "no-std"]
 # Repository tooling: CI and plans. The crate's code and tests never read them.
-exclude = ["/.github/", "/docs/"]
+exclude = ["/.github/", "/docs/", "/.cargo/", "/.git-blame-ignore-revs"]
 
 [dependencies]
 
