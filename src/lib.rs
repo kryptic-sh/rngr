@@ -26,9 +26,20 @@ mod lcg;
 mod splitmix;
 mod xorshift;
 
-pub use lcg::{Lcg32, Lcg64};
-pub use splitmix::{GOLDEN_GAMMA, SplitMix64, splitmix64};
-pub use xorshift::{XorShift32, XorShift64, xorshift64_step};
+pub use lcg::{
+    Lcg32,
+    Lcg64,
+};
+pub use splitmix::{
+    GOLDEN_GAMMA,
+    SplitMix64,
+    splitmix64,
+};
+pub use xorshift::{
+    XorShift32,
+    XorShift64,
+    xorshift64_step,
+};
 
 /// An unbiased draw in `0..n` from a source of uniform `u64`s: Lemire's multiply-shift with
 /// rejection ("Fast Random Integer Generation in an Interval", ACM TOMACS 2019).

@@ -2,7 +2,14 @@
 //! is a verbatim copy of the function named in its source path (doc comments dropped, visibility
 //! and unused methods trimmed); the tests compare 10,000 outputs per seed.
 
-use rngr::{Lcg32, Lcg64, SplitMix64, XorShift32, XorShift64, splitmix64};
+use rngr::{
+    Lcg32,
+    Lcg64,
+    SplitMix64,
+    XorShift32,
+    XorShift64,
+    splitmix64,
+};
 
 /// The first six are the shared base; the rest are the plain literal seeds infr's 64-bit LCG
 /// sites use (`turbo.rs`, `mmq_wide_bn_determinism.rs`).

@@ -1,5 +1,8 @@
 use crate::below_u64;
-use crate::splitmix::{GOLDEN_GAMMA, splitmix64};
+use crate::splitmix::{
+    GOLDEN_GAMMA,
+    splitmix64,
+};
 
 /// One xorshift64 step with Marsaglia's 13/7/17 triple, for a caller that keeps the state in a
 /// bare `u64`. `0` is a fixed point, so a state must not be `0`; [`XorShift64::new`] sees to it.

@@ -3,7 +3,14 @@
 //! code run as a standalone program.
 
 use rngr::{
-    GOLDEN_GAMMA, Lcg32, Lcg64, SplitMix64, XorShift32, XorShift64, splitmix64, xorshift64_step,
+    GOLDEN_GAMMA,
+    Lcg32,
+    Lcg64,
+    SplitMix64,
+    XorShift32,
+    XorShift64,
+    splitmix64,
+    xorshift64_step,
 };
 
 #[test]

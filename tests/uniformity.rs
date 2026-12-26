@@ -1,7 +1,10 @@
 //! `below` gives a roughly even spread and stays in range; exactness is tested by the rejection
 //! unit tests in `src/lib.rs`.
 
-use rngr::{SplitMix64, XorShift64};
+use rngr::{
+    SplitMix64,
+    XorShift64,
+};
 
 /// Pearson's chi-square statistic of `counts` against a uniform expectation.
 fn chi_square(counts: &[u32]) -> f64 {
