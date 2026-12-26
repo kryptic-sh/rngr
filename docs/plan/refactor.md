@@ -1,4 +1,4 @@
-# 02 — Refactor: names, lints and packaging
+# Refactor: names, lints and packaging
 
 ## Status
 
